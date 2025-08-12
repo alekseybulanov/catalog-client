@@ -58,12 +58,24 @@ export const useCatalogStore = defineStore('catalog', {
       const url = isNew ? '/items' : `/items/${item.id}`
       const method = isNew ? 'post' : 'put'
 
+      if (isNew) {
+        const isDuplicate = this.items.some(
+          (existingItem) => existingItem.name.toLowerCase() === item?.name?.toLowerCase(),
+        )
+
+        if (isDuplicate) {
+          showToast({
+            message: 'Элемент с таким названием уже существует в этом каталоге.',
+            color: 'danger',
+          })
+          return
+        }
+      }
+
       const formData = new FormData()
       formData.append('name', item.name || '')
       formData.append('description', item.description || '')
-      // if (isNew) {
-      //   formData.append('catalogId', String(this.items[0]?.catalogId || ''))
-      // }
+
       if (!this.currentCatalogId) {
         showToast({ message: 'Каталог не выбран', color: 'danger' })
         return
@@ -109,6 +121,7 @@ export const useCatalogStore = defineStore('catalog', {
         await apiClient.delete(`/items/${itemId}`)
         this.items = this.items.filter((i) => i.id !== itemId)
         showToast({ message: 'Элемент удален', color: 'info' })
+        await this.fetchAllCatalogsAndItems()
       } catch (e) {
         showToast({ message: 'Ошибка при удалении', color: 'danger' })
       }
@@ -131,12 +144,41 @@ export const useCatalogStore = defineStore('catalog', {
     },
 
     async addCatalog(name: string) {
+      const isDuplicate = this.catalogs.some(
+        (catalog) => catalog.name.toLowerCase() === name.toLowerCase(),
+      )
+
+      if (isDuplicate) {
+        showToast({ message: 'Каталог с таким именем уже существует.', color: 'danger' })
+        return
+      }
+
       try {
         const response = await apiClient.post('/catalogs', { name })
         this.catalogs.push(response.data.data)
         showToast({ message: 'Каталог успешно добавлен', color: 'success' })
-      } catch (e) {
-        showToast({ message: 'Ошибка при добавлении каталога', color: 'danger' })
+      } catch (e: unknown) {
+        const axiosError = e as { response?: { data?: { error: string } } }
+        const errorMessage = axiosError.response?.data?.error || 'Ошибка при добавлении каталога'
+        showToast({ message: errorMessage, color: 'danger' })
+      }
+    },
+
+    async searchItems(query: string, catalogId?: number) {
+      this.isLoading = true
+      try {
+        const params = {
+          query,
+          ...(catalogId && { catalogId }),
+        }
+        const response = await apiClient.get<ApiResponse<Item[]>>('/items/search', { params })
+        this.items = response.data.data
+        // showToast({ message: `Найдено ${this.items.length} элементов.`, color: 'success' })
+      } catch (e: unknown) {
+        // showToast({ message: 'Ошибка при поиске элементов', color: 'danger' })
+        this.items = []
+      } finally {
+        this.isLoading = false
       }
     },
 
@@ -145,6 +187,7 @@ export const useCatalogStore = defineStore('catalog', {
         await apiClient.delete(`/catalogs/${id}`)
         this.catalogs = this.catalogs.filter((c) => c.id !== id)
         showToast({ message: 'Каталог удалён', color: 'info' })
+        await this.fetchAllCatalogsAndItems()
       } catch (e) {
         showToast({ message: 'Ошибка при удалении каталога', color: 'danger' })
       }

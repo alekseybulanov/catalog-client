@@ -4,8 +4,8 @@
       <h1 class="va-h1">Elements of catalog</h1>
       <VaButton icon="add" @click="openItemModal()" aria-label="Add new item" />
     </div>
-
-    <div class="items-grid">
+    <SearchInput />
+    <div class="mt-4 items-grid">
       <ItemCard
         v-for="item in store.items"
         :key="item.id"
@@ -33,6 +33,7 @@ import { useModal } from 'vuestic-ui'
 import type { Item, ItemPayload } from '@/types'
 import ItemCard from '@/components/ItemCard.vue'
 import ItemModal from '@/components/ItemModal.vue'
+import SearchInput from '@/components/SearchInput.vue'
 
 const props = defineProps<{ id: number }>()
 

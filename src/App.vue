@@ -49,7 +49,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { usePromiseModal } from '@/composables/usePromisifiedModal'
 import { useModal } from 'vuestic-ui'
 import CatalogModal from '@/components/CatalogModal.vue'
-import type { CatalogModalPayload } from './types'
 
 const store = useCatalogStore()
 const route = useRoute()
@@ -63,9 +62,9 @@ onMounted(() => {
 
 const onAddCatalog = async () => {
   try {
-    const payload = await promiseModal.open<CatalogModalPayload>(CatalogModal)
-    if (payload.name && payload.name.trim().length > 0) {
-      await store.addCatalog(payload.name.trim())
+    const name = await promiseModal.open<string>(CatalogModal)
+    if (name && name.trim().length > 0) {
+      await store.addCatalog(name.trim())
     }
   } catch (e) {}
 }
