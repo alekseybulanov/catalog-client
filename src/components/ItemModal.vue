@@ -43,7 +43,7 @@ watchEffect(() => {
   file.value = undefined
 })
 
-const formTitle = computed(() => (props.itemData ? 'Редактировать элемент' : 'Новый элемент'))
+const formTitle = computed(() => (props.itemData ? 'Edit element' : 'New element'))
 
 const submit = async () => {
   const isValid = await formRef.value?.validate()

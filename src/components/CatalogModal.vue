@@ -1,14 +1,14 @@
 <template>
   <VaModal :model-value="true" hide-default-actions @cancel="$emit('cancel')">
-    <h3 class="va-h3 mb-4">New Catalog</h3>
-    <VaForm ref="formRef" @submit.prevent="submit">
+    <h3 class="modal-title">New Catalog</h3>
+    <VaForm ref="formRef" @submit.prevent="submit" class="form">
       <VaInput
         v-model="name"
         label="Catalog name"
         :rules="[(value) => !!value || 'Field is required']"
       />
     </VaForm>
-    <div class="flex justify-end gap-2 mt-4">
+    <div class="buttons">
       <VaButton preset="secondary" icon="cancel" @click="$emit('cancel')">Cancel</VaButton>
       <VaButton @click="submit" icon="add">Create</VaButton>
     </div>
@@ -34,3 +34,23 @@ const submit = async () => {
   }
 }
 </script>
+
+<style scoped>
+.modal-title {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+</style>

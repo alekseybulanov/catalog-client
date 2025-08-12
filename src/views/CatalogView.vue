@@ -2,7 +2,7 @@
   <div>
     <div class="header">
       <h1 class="va-h1">Elements of catalog</h1>
-      <VaButton icon="add" @click="openItemModal()"></VaButton>
+      <VaButton icon="add" @click="openItemModal()" aria-label="Add new item" />
     </div>
 
     <div class="items-grid">
@@ -43,15 +43,16 @@ const { confirm } = useModal()
 const openItemModal = async (item: Item | null = null) => {
   try {
     const payload = await open<ItemPayload>(ItemModal, { itemData: item })
-    console.log(payload)
-    await store.saveItem(payload)
+    if (payload) {
+      await store.saveItem(payload)
+    }
   } catch (e) {}
 }
 
 const handleDelete = async (itemId: number) => {
   const agreed = await confirm({
     title: 'Confirm deletion',
-    message: 'Are you sure you want to delete the directory and all its items?',
+    message: 'Are you sure you want to delete the item?',
     okText: 'Delete',
     cancelText: 'Cancel',
     blur: true,
