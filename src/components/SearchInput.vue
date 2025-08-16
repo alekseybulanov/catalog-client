@@ -17,16 +17,10 @@ import { ref } from 'vue'
 import { useCatalogStore } from '@/stores/catalogStore'
 
 const store = useCatalogStore()
-const searchQuery = ref('')
+const searchQuery = ref(store.searchQuery)
 
 const onSearchChange = (newValue: string | null) => {
-  if (newValue && newValue.length > 0) {
-    store.searchItems(newValue, store.currentCatalogId || undefined)
-  } else {
-    if (store.currentCatalogId) {
-      store.fetchItems(store.currentCatalogId)
-    }
-  }
+  store.setSearchQuery(newValue || '')
 }
 </script>
 

@@ -1,3 +1,11 @@
 :root {
   --va-font-family: 'Nunito Sans', sans-serif;
 }
+
+.va-image__content img {
+  object-fit: contain !important;
+}
+
+.va-select-anchor__input {
+  width: 100%;
+}

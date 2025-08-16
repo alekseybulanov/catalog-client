@@ -6,12 +6,18 @@
     <div class="card-content-wrapper">
       <VaCardTitle class="card-title">{{ item.name }}</VaCardTitle>
       <VaCardContent>
-        <div class="description-container">
-          <VaTooltip :text="item.description">
-            <div class="description-text">
-              {{ item.description }}
-            </div>
-          </VaTooltip>
+        <div class="description-text">
+          {{ item.description }}
+        </div>
+        <div class="filters-container mt-2">
+          <VaChip
+            v-for="(filter, index) in item.filters"
+            :key="index"
+            size="small"
+            class="mr-2 mb-2"
+          >
+            {{ filter }}
+          </VaChip>
         </div>
       </VaCardContent>
     </div>
@@ -49,6 +55,7 @@ const onDelete = () => emit('delete', props.item.id)
 
 <style scoped>
 .catalog-item-card {
+  height: 100%;
   margin-top: 1rem;
   border-radius: 8px;
   overflow: hidden;
@@ -60,13 +67,22 @@ const onDelete = () => emit('delete', props.item.id)
 }
 
 .image-wrapper {
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   padding: 1rem;
   border-bottom: 1px solid #e2e8f0;
 }
 
 .card-image {
   flex-shrink: 0;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
 }
 
 .card-content-wrapper {
@@ -79,10 +95,9 @@ const onDelete = () => emit('delete', props.item.id)
   font-size: 1.25rem;
   line-height: 1.2;
   margin-bottom: 0.5rem;
-}
-
-.description-container {
-  max-width: 100%;
+  display: -webkit-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .description-text {

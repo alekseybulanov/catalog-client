@@ -4,7 +4,10 @@
       <h1 class="va-h1">Elements of catalog</h1>
       <VaButton icon="add" @click="openItemModal()" aria-label="Add new item" />
     </div>
-    <SearchInput />
+    <div class="search-and-filters-container">
+      <SearchInput />
+      <ItemFilters />
+    </div>
     <div class="mt-4 items-grid">
       <ItemCard
         v-for="item in store.items"
@@ -34,6 +37,7 @@ import type { Item, ItemPayload } from '@/types'
 import ItemCard from '@/components/ItemCard.vue'
 import ItemModal from '@/components/ItemModal.vue'
 import SearchInput from '@/components/SearchInput.vue'
+import ItemFilters from '@/components/ItemFilters.vue'
 
 const props = defineProps<{ id: number }>()
 
@@ -76,6 +80,13 @@ watch(
 </script>
 
 <style scoped>
+.search-and-filters-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
 .header {
   display: flex;
   justify-content: space-between;
@@ -110,6 +121,5 @@ watch(
 .empty-message,
 .loading-message {
   text-align: center;
-  margin-top: 2.5rem;
 }
 </style>

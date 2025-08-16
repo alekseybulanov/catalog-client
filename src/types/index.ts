@@ -9,6 +9,13 @@ export interface Item {
   name: string
   description: string
   imageUrl: string
+  filters: string[]
+}
+
+export interface Filter {
+  id: number
+  category: string
+  value: string
 }
 
 export interface ApiResponse<T> {

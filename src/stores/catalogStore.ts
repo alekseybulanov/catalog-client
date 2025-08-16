@@ -1,7 +1,9 @@
 import { defineStore } from 'pinia'
 import apiClient from '@/api/axios'
 import { useToast } from 'vuestic-ui'
-import type { Catalog, Item, ApiResponse, ItemPayload } from '@/types'
+import type { Catalog, Item, ApiResponse, ItemPayload, Filter } from '@/types'
+import { debounce } from 'lodash'
+// import { debounce } from '@/helpers/helpers'
 
 interface CatalogState {
   catalogs: Catalog[]
@@ -9,6 +11,9 @@ interface CatalogState {
   totalItemsCount: number
   isLoading: boolean
   currentCatalogId: number | null
+  availableFilters: Filter[]
+  searchQuery: string
+  selectedFilters: string[]
 }
 
 const { init: showToast } = useToast()
@@ -20,6 +25,9 @@ export const useCatalogStore = defineStore('catalog', {
     totalItemsCount: 0,
     isLoading: false,
     currentCatalogId: null,
+    availableFilters: [],
+    searchQuery: '',
+    selectedFilters: [],
   }),
 
   getters: {},
@@ -41,6 +49,8 @@ export const useCatalogStore = defineStore('catalog', {
       this.isLoading = true
       this.currentCatalogId = catalogId
       try {
+        this.searchQuery = ''
+        this.selectedFilters = []
         const response = await apiClient.get<ApiResponse<Item[]>>(`/catalogs/${catalogId}/items`)
         this.items = response.data.data
       } catch (e) {
@@ -51,8 +61,26 @@ export const useCatalogStore = defineStore('catalog', {
       }
     },
 
+    async fetchAvailableFilters() {
+      try {
+        const response = await apiClient.get<ApiResponse<Filter[]>>('/filters')
+        this.availableFilters = response.data.data
+      } catch (e) {
+        showToast({ message: 'Ошибка загрузки фильтров', color: 'danger' })
+      }
+    },
+
+    setSearchQuery(query: string) {
+      this.searchQuery = query
+      this.debouncedSearch()
+    },
+
+    setFilters(filters: string[]) {
+      this.selectedFilters = filters
+      this.debouncedSearch()
+    },
+
     async saveItem(payload: ItemPayload) {
-      console.log(this.items)
       const { item, file } = payload
       const isNew = !item.id
       const url = isNew ? '/items' : `/items/${item.id}`
@@ -75,7 +103,9 @@ export const useCatalogStore = defineStore('catalog', {
       const formData = new FormData()
       formData.append('name', item.name || '')
       formData.append('description', item.description || '')
-
+      if (item.filters && item.filters.length > 0) {
+        formData.append('filters', JSON.stringify(item.filters))
+      }
       if (!this.currentCatalogId) {
         showToast({ message: 'Каталог не выбран', color: 'danger' })
         return
@@ -164,23 +194,33 @@ export const useCatalogStore = defineStore('catalog', {
       }
     },
 
-    async searchItems(query: string, catalogId?: number) {
+    async searchItems() {
       this.isLoading = true
       try {
         const params = {
-          query,
-          ...(catalogId && { catalogId }),
+          query: this.searchQuery,
+          ...(this.currentCatalogId && { catalogId: this.currentCatalogId }),
+          ...(this.selectedFilters.length > 0 && { filters: this.selectedFilters.join(',') }),
         }
         const response = await apiClient.get<ApiResponse<Item[]>>('/items/search', { params })
         this.items = response.data.data
-        // showToast({ message: `Найдено ${this.items.length} элементов.`, color: 'success' })
       } catch (e: unknown) {
-        // showToast({ message: 'Ошибка при поиске элементов', color: 'danger' })
         this.items = []
       } finally {
         this.isLoading = false
       }
     },
+
+    debouncedSearch: debounce(async function (this: any) {
+      if (!this.currentCatalogId) {
+        return
+      }
+      if (!this.searchQuery && this.selectedFilters.length === 0) {
+        await this.fetchItems(this.currentCatalogId)
+      } else {
+        await this.searchItems()
+      }
+    }, 500),
 
     async deleteCatalog(id: number) {
       try {
