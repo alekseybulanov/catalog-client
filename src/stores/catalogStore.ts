@@ -180,15 +180,14 @@ export const useCatalogStore = defineStore('catalog', {
           },
         });
 
-        const savedItem = response.data.data as Item;
-        let newItems = [...this.items];
-        if (isNew) {
-          this.items.push(savedItem);
-        } else {
-          const index = newItems.findIndex((i) => i.id === savedItem.id);
-          if (index !== -1) newItems[index] = savedItem;
-        }
-        this.items = newItems;
+        // const savedItem = response.data.data as Item;
+
+        // if (isNew) {
+        //   this.items.push(savedItem);
+        // } else {
+        //   const index = this.items.findIndex((i) => i.id === savedItem.id);
+        //   if (index !== -1) this.items.splice(index, 1, savedItem);
+        // }
         showToast({ message: 'Элемент успешно сохранен!', color: 'success' });
         if (this.currentCatalogId) {
           await this.fetchItems(this.currentCatalogId);
