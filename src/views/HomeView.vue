@@ -26,19 +26,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
-import { useCatalogStore } from '@/stores/catalogStore'
+import { computed, onMounted } from 'vue';
+import { useCatalogStore } from '@/stores/catalogStore';
+import { eventBus } from '@/utils/eventBus';
 
-const store = useCatalogStore()
+const store = useCatalogStore();
 
 onMounted(() => {
-  if (store.catalogs.length === 0) {
-    store.fetchAllCatalogsAndItems()
-  }
-})
+  store.fetchAllCatalogsAndItems();
+  eventBus.$on('dataUpdated', () => {
+    store.fetchAllCatalogsAndItems();
+  });
+});
 
-const totalCatalogs = computed(() => store.catalogs.length)
-const totalItems = computed(() => store.totalItemsCount)
+const totalCatalogs = computed(() => store.catalogs.length);
+const totalItems = computed(() => store.totalItemsCount);
 </script>
 
 <style scoped>

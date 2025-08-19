@@ -29,30 +29,30 @@
 </template>
 
 <script setup lang="ts">
-import { watch } from 'vue'
-import { useCatalogStore } from '@/stores/catalogStore'
-import { usePromiseModal } from '@/composables/usePromisifiedModal'
-import { useModal } from 'vuestic-ui'
-import type { Item, ItemPayload } from '@/types'
-import ItemCard from '@/components/ItemCard.vue'
-import ItemModal from '@/components/ItemModal.vue'
-import SearchInput from '@/components/SearchInput.vue'
-import ItemFilters from '@/components/ItemFilters.vue'
+import { watch } from 'vue';
+import { useCatalogStore } from '@/stores/catalogStore';
+import { usePromiseModal } from '@/composables/usePromisifiedModal';
+import { useModal } from 'vuestic-ui';
+import type { Item, ItemPayload } from '@/types';
+import ItemCard from '@/components/ItemCard.vue';
+import ItemModal from '@/components/ItemModal.vue';
+import SearchInput from '@/components/SearchInput.vue';
+import ItemFilters from '@/components/ItemFilters.vue';
 
-const props = defineProps<{ id: number }>()
+const props = defineProps<{ id: number }>();
 
-const store = useCatalogStore()
-const { open } = usePromiseModal()
-const { confirm } = useModal()
+const store = useCatalogStore();
+const { open } = usePromiseModal();
+const { confirm } = useModal();
 
 const openItemModal = async (item: Item | null = null) => {
   try {
-    const payload = await open<ItemPayload>(ItemModal, { itemData: item })
+    const payload = await open<ItemPayload>(ItemModal, { itemData: item });
     if (payload) {
-      await store.saveItem(payload)
+      await store.saveItem(payload);
     }
   } catch (e) {}
-}
+};
 
 const handleDelete = async (itemId: number) => {
   const agreed = await confirm({
@@ -61,22 +61,22 @@ const handleDelete = async (itemId: number) => {
     okText: 'Delete',
     cancelText: 'Cancel',
     blur: true,
-  })
+  });
 
   if (agreed) {
-    await store.deleteItem(itemId)
+    await store.deleteItem(itemId);
   }
-}
+};
 
 watch(
   () => props.id,
   (newId) => {
     if (newId) {
-      store.fetchItems(newId)
+      store.fetchItems(newId);
     }
   },
   { immediate: true },
-)
+);
 </script>
 
 <style scoped>

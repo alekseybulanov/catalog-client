@@ -13,15 +13,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useCatalogStore } from '@/stores/catalogStore'
+import { ref } from 'vue';
+import { useCatalogStore } from '@/stores/catalogStore';
 
-const store = useCatalogStore()
-const searchQuery = ref(store.searchQuery)
+const store = useCatalogStore();
+const searchQuery = ref(store.searchQuery);
 
 const onSearchChange = (newValue: string | null) => {
-  store.setSearchQuery(newValue || '')
-}
+  store.setSearchQuery(newValue || '');
+};
 </script>
 
 <style scoped>

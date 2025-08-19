@@ -8,8 +8,7 @@ let resolvePromise: (value: any) => void;
 let rejectPromise: (reason?: any) => void;
 
 export function usePromiseModal() {
-
-  const open = <T,>(modalComponent: Component, props: Record<string, unknown> = {}): Promise<T> => {
+  const open = <T>(modalComponent: Component, props: Record<string, unknown> = {}): Promise<T> => {
     component.value = markRaw(modalComponent);
     componentProps.value = props;
     isVisible.value = true;

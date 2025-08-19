@@ -1,12 +1,8 @@
 <template>
-  <VaModal :model-value="true" hide-default-actions @cancel="$emit('cancel')">
+  <VaModal :model-value="true" hide-default-actions @cancel="handleCancel">
     <h3 class="modal-title">{{ formTitle }}</h3>
     <VaForm ref="formRef" class="modal-form">
-      <VaInput
-        v-model="editableItem.name"
-        label="Title"
-        :rules="[(value) => !!value || 'Field is required']"
-      />
+      <VaInput v-model="editableItem.name" label="Title" :rules="nameRules" />
       <VaTextarea class="form-element" v-model="editableItem.description" label="Descrption" />
       <VaInput class="form-element-last" v-model="editableItem.imageUrl" label="URL image" />
 
@@ -16,7 +12,7 @@
           v-if="!isMultiple(category)"
           v-model="selectedFiltersMap[category]"
           :options="options"
-          :label="`${category} filter`"
+          :label="`${category}`"
           clearable
         />
         <VaSelect
@@ -24,103 +20,172 @@
           class="mb-3"
           v-model="selectedFiltersMap[category]"
           :options="options"
-          :label="`${category} filters`"
+          :label="`${category}`"
           multiple
-          clearable
+          :clearable="isClearable(category)"
         />
       </div>
       <VaFileUpload v-model="file" dropzone label="Drop your image" />
     </VaForm>
     <div class="modal-actions">
-      <VaButton preset="secondary" icon="cancel" @click="$emit('cancel')">Cancel</VaButton>
+      <VaButton preset="secondary" @click="handleCancel" icon="cancel">Cancel</VaButton>
       <VaButton @click="submit" icon="save">Save</VaButton>
     </div>
   </VaModal>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
-import type { Item, ItemPayload } from '@/types'
-import type { VaForm } from 'vuestic-ui'
-import { useCatalogStore } from '@/stores/catalogStore'
+import { ref, computed, watch, onMounted } from 'vue';
+import type { Item, ItemPayload } from '@/types';
+import type { VaForm } from 'vuestic-ui';
+import { useCatalogStore } from '@/stores/catalogStore';
+import { useModal } from 'vuestic-ui';
 
 const props = defineProps<{
-  itemData: Item | null
-}>()
+  itemData: Item | null;
+}>();
 
 const emit = defineEmits<{
-  (e: 'save', payload: ItemPayload): void
-  (e: 'cancel'): void
-}>()
+  (e: 'save', payload: ItemPayload): void;
+  (e: 'cancel'): void;
+}>();
 
-const store = useCatalogStore()
-const formRef = ref<InstanceType<typeof VaForm> | null>(null)
-const editableItem = ref<Partial<Item>>({})
-const file = ref<File[]>()
+const store = useCatalogStore();
+const formRef = ref<InstanceType<typeof VaForm> | null>(null);
+const editableItem = ref<Partial<Item>>({});
+const file = ref<File[]>();
 
-const selectedFiltersMap = ref<Record<string, string>>({})
+const selectedFiltersMap = ref<Record<string, string | string[]>>({});
+
+const { confirm } = useModal();
+
+const isClearable = computed(() => (category: string) => {
+  const selectedValues = selectedFiltersMap.value[category];
+  return Array.isArray(selectedValues) && selectedValues.length > 0;
+});
+
+const isMultiple = (category: string) => {
+  const multipleCategories = ['Стиль', 'Злаки'];
+  return multipleCategories.includes(category);
+};
+
+const nameRules = computed(() => [
+  (value: string) => !!value || 'Field is required',
+  (value: string) => {
+    const isDuplicate = store.items.some(
+      (existingItem) =>
+        existingItem.name.toLowerCase() === value.toLowerCase() &&
+        existingItem.id !== props.itemData?.id,
+    );
+    return !isDuplicate || 'Элемент с таким названием уже существует.';
+  },
+]);
 
 watch(
   () => props.itemData,
   (newItemData) => {
-    selectedFiltersMap.value = {}
     editableItem.value = newItemData
       ? { ...newItemData }
-      : { name: '', description: '', imageUrl: '' }
-    file.value = undefined
+      : { name: '', description: '', imageUrl: '' };
+    file.value = undefined;
 
-    if (newItemData?.filters && newItemData.filters.length > 0) {
-      const grouped = newItemData.filters.reduce(
-        (acc, filterValue) => {
-          const filter = store.availableFilters.find((f) => f.value === filterValue)
-          if (filter) {
-            acc[filter.category] = filter.value
+    selectedFiltersMap.value = (newItemData?.filters || []).reduce(
+      (acc, filterValue) => {
+        const filter = store.availableFilters.find((f) => f.value === filterValue);
+        if (filter) {
+          if (isMultiple(filter.category)) {
+            if (!acc[filter.category]) {
+              acc[filter.category] = [];
+            }
+            (acc[filter.category] as string[]).push(filter.value);
+          } else {
+            acc[filter.category] = filter.value;
           }
-          return acc
-        },
-        {} as Record<string, string>,
-      )
-      selectedFiltersMap.value = grouped
-    }
+        }
+        return acc;
+      },
+      {} as Record<string, string | string[]>,
+    );
   },
   { immediate: true },
-)
+);
 
-const formTitle = computed(() => (props.itemData ? 'Edit element' : 'New element'))
-
-const isMultiple = (category: string) => {
-  const multipleCategories = ['Стиль', 'Злаки']
-  return multipleCategories.includes(category)
-}
+const formTitle = computed(() => (props.itemData ? 'Edit element' : 'New element'));
 
 const groupedFilters = computed(() => {
-  const groups: Record<string, string[]> = {}
+  const groups: Record<string, string[]> = {};
   store.availableFilters.forEach((filter) => {
     if (!groups[filter.category]) {
-      groups[filter.category] = []
+      groups[filter.category] = [];
     }
-    groups[filter.category].push(filter.value)
-  })
-  return groups
-})
+    groups[filter.category]?.push(filter.value);
+  });
+  return groups;
+});
 
 onMounted(() => {
-  store.fetchAvailableFilters()
-})
+  store.fetchAvailableFilters();
+});
 
 const submit = async () => {
-  const isValid = await formRef.value?.validate()
-  if (isValid) {
-    const fileToSave = file.value && file.value.length > 0 ? file.value[0] : undefined
+  const isValid = await formRef.value?.validate();
+  if (!isValid) return;
 
-    const allSelectedFilters = Object.values(selectedFiltersMap.value).filter(Boolean) as string[]
+  const fileToSave = file.value?.[0];
 
-    emit('save', {
-      item: { ...editableItem.value, filters: allSelectedFilters },
-      file: fileToSave,
-    })
+  const allSelectedFilters = Object.values(selectedFiltersMap.value)
+    .flatMap((value) => (Array.isArray(value) ? value : value || []))
+    .filter(Boolean) as string[];
+
+  const payload = {
+    item: { ...editableItem.value, filters: allSelectedFilters },
+    file: fileToSave,
+  };
+
+  emit('save', payload as ItemPayload);
+};
+
+const handleCancel = async () => {
+  const allSelectedFilters = Object.values(selectedFiltersMap.value)
+    .flatMap((value) => (Array.isArray(value) ? value : value || []))
+    .filter(Boolean) as string[];
+
+  let hasChanges = false;
+
+  if (props.itemData) {
+    const originalFilters = props.itemData.filters || [];
+    const areFiltersChanged =
+      JSON.stringify([...allSelectedFilters].sort()) !==
+      JSON.stringify([...originalFilters].sort());
+    const areFormFieldsChanged =
+      JSON.stringify(editableItem.value) !== JSON.stringify(props.itemData);
+    const isFileChanged = file.value && file.value.length > 0;
+
+    hasChanges = areFormFieldsChanged || isFileChanged || areFiltersChanged;
+  } else {
+    const isFormFieldsEmpty =
+      !editableItem.value.name && !editableItem.value.description && !editableItem.value.imageUrl;
+    const isFileEmpty = !file.value || file.value.length === 0;
+    const areFiltersEmpty = allSelectedFilters.length === 0;
+
+    hasChanges = !(isFormFieldsEmpty && isFileEmpty && areFiltersEmpty);
   }
-}
+
+  if (hasChanges) {
+    const agreed = await confirm({
+      title: 'Confirm cancellation',
+      message: 'You have unsaved changes. Do you want to close without saving?',
+      okText: 'Yes',
+      cancelText: 'No',
+    });
+
+    if (agreed) {
+      emit('cancel');
+    }
+  } else {
+    emit('cancel');
+  }
+};
 </script>
 
 <style scoped>

@@ -2,11 +2,7 @@
   <VaModal :model-value="true" hide-default-actions @cancel="$emit('cancel')">
     <h3 class="modal-title">New Catalog</h3>
     <VaForm ref="formRef" @submit.prevent="submit" class="form">
-      <VaInput
-        v-model="name"
-        label="Catalog name"
-        :rules="[(value) => !!value || 'Field is required']"
-      />
+      <VaInput v-model="name" label="Catalog name" :rules="nameRules" />
     </VaForm>
     <div class="buttons">
       <VaButton preset="secondary" icon="cancel" @click="$emit('cancel')">Cancel</VaButton>
@@ -16,23 +12,40 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import type { VaForm } from 'vuestic-ui'
+import { useCatalogStore } from '@/stores/catalogStore';
+import { computed, ref } from 'vue';
+import type { VaForm } from 'vuestic-ui';
 
 const emit = defineEmits<{
-  (e: 'save', name: string): void
-  (e: 'cancel'): void
-}>()
+  (e: 'save'): void;
+  (e: 'cancel'): void;
+}>();
 
-const formRef = ref<InstanceType<typeof VaForm> | null>(null)
-const name = ref('')
+const store = useCatalogStore();
+const formRef = ref<InstanceType<typeof VaForm> | null>(null);
+const name = ref('');
+
+const nameRules = computed(() => [
+  (value: string) => !!value || 'Field is required',
+  (value: string) => {
+    const isDuplicate = store.catalogs.some(
+      (catalog) => catalog.name.toLowerCase() === value.toLowerCase(),
+    );
+    return !isDuplicate || 'Каталог с таким именем уже существует.';
+  },
+]);
 
 const submit = async () => {
-  const isValid = await formRef.value?.validate()
+  const isValid = await formRef.value?.validate();
   if (isValid) {
-    emit('save', name.value)
+    try {
+      await store.addCatalog(name.value);
+      emit('save');
+    } catch (e) {
+      console.error(e);
+    }
   }
-}
+};
 </script>
 
 <style scoped>

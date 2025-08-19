@@ -29,28 +29,28 @@
 </template>
 
 <script setup lang="ts">
-import type { Item } from '@/types'
+import type { Item } from '@/types';
 
-const baseUploadsUrl = import.meta.env.VITE_UPLOADS_URL || ''
-const fallbackImageUrl = '/no-image.png'
+const baseUploadsUrl = import.meta.env.VITE_UPLOADS_URL || '';
+const fallbackImageUrl = '/no-image.png';
 
 function getImageUrl(imageUrl: string) {
-  if (!imageUrl) return fallbackImageUrl
-  if (imageUrl.startsWith('http')) return imageUrl
-  return `${baseUploadsUrl}/${imageUrl}`
+  if (!imageUrl) return fallbackImageUrl;
+  if (imageUrl.startsWith('http')) return imageUrl;
+  return `${baseUploadsUrl}/${imageUrl}`;
 }
 
 const props = defineProps<{
-  item: Item
-}>()
+  item: Item;
+}>();
 
 const emit = defineEmits<{
-  (e: 'edit', item: Item): void
-  (e: 'delete', itemId: number): void
-}>()
+  (e: 'edit', item: Item): void;
+  (e: 'delete', itemId: number): void;
+}>();
 
-const onEdit = () => emit('edit', props.item)
-const onDelete = () => emit('delete', props.item.id)
+const onEdit = () => emit('edit', props.item);
+const onDelete = () => emit('delete', props.item.id);
 </script>
 
 <style scoped>
