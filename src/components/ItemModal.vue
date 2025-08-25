@@ -3,8 +3,8 @@
     <h3 class="modal-title">{{ formTitle }}</h3>
     <VaForm ref="formRef" class="modal-form">
       <VaInput v-model="editableItem.name" label="Title" :rules="nameRules" />
-      <VaTextarea class="form-element" v-model="editableItem.description" label="Descrption" />
-      <VaInput class="form-element-last" v-model="editableItem.imageUrl" label="URL image" />
+      <VaTextarea class="form-element" v-model="editableItem.description!" label="Descrption" />
+      <VaInput class="form-element-last" v-model="editableItem.imageUrl!" label="URL image" />
 
       <div v-for="(options, category) in groupedFilters" :key="category">
         <VaSelect
@@ -25,7 +25,7 @@
           :clearable="isClearable(category)"
         />
       </div>
-      <VaFileUpload v-model="file" dropzone label="Drop your image" />
+      <VaFileUpload v-model="file!" dropzone label="Drop your image" />
     </VaForm>
     <div class="modal-actions">
       <VaButton preset="secondary" @click="handleCancel" icon="cancel">Cancel</VaButton>
@@ -50,9 +50,10 @@ const emit = defineEmits<{
   (e: 'cancel'): void;
 }>();
 
+type EditableItem = Partial<Item> & Pick<Item, 'name'>;
 const store = useCatalogStore();
 const formRef = ref<InstanceType<typeof VaForm> | null>(null);
-const editableItem = ref<Partial<Item>>({});
+const editableItem = ref<EditableItem>({ name: '' });
 const file = ref<File[]>();
 
 const selectedFiltersMap = ref<Record<string, string | string[]>>({});

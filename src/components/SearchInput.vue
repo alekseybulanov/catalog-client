@@ -20,7 +20,7 @@ const store = useCatalogStore();
 const searchQuery = ref(store.searchQuery);
 
 const onSearchChange = (newValue: string | null) => {
-  store.setSearchQuery(newValue || '');
+  store.setSearchQuery(newValue?.toLocaleLowerCase().trim() || '');
 };
 </script>
 
