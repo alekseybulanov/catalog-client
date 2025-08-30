@@ -114,7 +114,7 @@ watch(
 
 @media (min-width: 1024px) {
   .items-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(6, 1fr);
   }
 }
 
