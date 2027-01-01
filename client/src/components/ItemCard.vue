@@ -58,7 +58,7 @@ const onDelete = () => emit('delete', props.item.id);
   height: 100%;
   margin-top: 1rem;
   border-radius: 8px;
-  overflow: hidden;
+  /* overflow: hidden; */
   box-shadow:
     0 4px 6px -1px rgba(0, 0, 0, 0.1),
     0 2px 4px -1px rgba(0, 0, 0, 0.06);
